@@ -1,25 +1,6 @@
 /* QPDF.Tools themes. Every colour in the UI comes from these tokens.
    To add a theme, copy a block, change data-theme and its values, then add it to THEMES in theme.js. */
 :root,
-:root[data-theme='teal'] {
-  color-scheme: light;
-  --bg: #f3f8f9; --surface: #ffffff; --surface-2: #f3f7f9; --surface-3: #eaf1f4; --canvas: #e3ecef;
-  --hover: #eaf3f4; --hover-2: #d8e8ea;
-  --line: #dbe5e9; --line-2: #c6d6db; --line-input: #a3b6bd;
-  --ink: #162338; --ink-2: #51636f;
-  --brand: #162338; --on-brand: #ffffff; --brand-pop: #19b9b0;
-  --accent: #0a817d; --accent-hover: #086a67; --accent-dark: #075b58; --accent-ink: #0a6a66;
-  --accent-soft: #e3f6f5; --accent-soft-2: #c9eeec; --accent-edge: #19b9b0; --accent-edge-soft: #7fd6d2;
-  --select: #2563eb; --ok: #15803d;
-  --bar: #ffffff; --bar-ink: #162338; --bar-line: #dbe5e9; --bar-hover: #e6f3f3; --bar-field: #f1f6f8; --bar-ok: #0b7a52;
-  --stack-1: #cfdde2; --stack-2: #bccdd4;
-  --paper-shadow: #a9bcc4; --shadow: #16233833; --shadow-soft: #16233826; --scrim: #162338bb;
-  --target: #0a817d; --target-bg: #19b9b020; --target-bg-hover: #19b9b04d;
-  --logo-ring: #1ab5ae; --logo-fold: #7fdad6; --logo-fold-2: #52c7c1; --logo-pdf: #1b2538; --logo-tools: #5b6b80;
-  --tile-icon: #0a817d;
-  --hero-from: #e1f4f3; --hero-to: #f3f8f9;
-}
-
 :root[data-theme='signature'] {
   color-scheme: light;
   --bg: #fafafa; --surface: #ffffff; --surface-2: #f3f7f9; --surface-3: #eaf1f4; --canvas: #e3ecef;
