@@ -621,3 +621,5 @@ body[data-edit-tool='stamp'] #paper.armed, body[data-edit-tool='stamp'] #object-
 :is(#status, #editor-hint, #hint)[data-level='error'] { color: #b42318; font-weight: 600; }
 :is(#status, #editor-hint, #hint)[data-level='warn'] { color: #9a5b00; font-weight: 600; }
 :is(#status, #editor-hint, #hint)[data-level='ok'] { color: #157f3b; font-weight: 600; }
+
+:root[data-theme='signature'] #run,:root[data-theme='signature'] .download,:root[data-theme='dark'] #run,:root[data-theme='dark'] .download{background:#087b82;color:#fff;border-radius:12px;display:inline-flex;align-items:center;gap:.65rem}:root[data-theme='signature'] #run:hover:not(:disabled),:root[data-theme='signature'] .download:hover,:root[data-theme='dark'] #run:hover:not(:disabled),:root[data-theme='dark'] .download:hover{background:#102b3d}:root[data-theme='signature'] #run svg,:root[data-theme='signature'] .download svg,:root[data-theme='dark'] #run svg,:root[data-theme='dark'] .download svg{color:#ffc83d}

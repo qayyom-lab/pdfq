@@ -19,3 +19,24 @@
   --tile-icon: #0a817d;
   --hero-from: #e1f4f3; --hero-to: #f3f8f9;
 }
+
+:root[data-theme='signature'] {
+  color-scheme: light;
+  --bg: #fafafa; --surface: #ffffff; --surface-2: #f3f7f9; --surface-3: #eaf1f4; --canvas: #e3ecef;
+  --hover: #eaf3f4; --hover-2: #d8e8ea;
+  --line: #dbe5e9; --line-2: #c6d6db; --line-input: #a3b6bd;
+  --ink: #102b3d; --ink-2: #51636f;
+  --brand: #102b3d; --on-brand: #ffffff; --brand-pop: #ffc83d;
+  --accent: #087b82; --accent-hover: #102b3d; --accent-dark: #087b82; --accent-ink: #0a6a66;
+  --accent-soft: #e3f6f5; --accent-soft-2: #c9eeec; --accent-edge: #ffc83d; --accent-edge-soft: #7fd6d2;
+  --select: #2563eb; --ok: #15803d;
+  --bar: #ffffff; --bar-ink: #102b3d; --bar-line: #dbe5e9; --bar-hover: #e6f3f3; --bar-field: #f1f6f8; --bar-ok: #0b7a52;
+  --stack-1: #cfdde2; --stack-2: #bccdd4;
+  --paper-shadow: #a9bcc4; --shadow: #102b3d33; --shadow-soft: #102b3d26; --scrim: #102b3dbb;
+  --target: #087b82; --target-bg: #ffc83d20; --target-bg-hover: #ffc83d4d;
+  --logo-ring: #0aa5ad; --logo-fold: #7fdad6; --logo-fold-2: #52c7c1; --logo-pdf: #102b3d; --logo-tools: #087b82;
+  --tile-icon: #087b82;
+  --hero-from: #e4f4f4; --hero-to: #fafafa;
+}
+
+:root[data-theme='dark']{color-scheme:dark;--bg:#101c27;--surface:#172b39;--surface-2:#203543;--surface-3:#263e4c;--canvas:#0b1720;--hover:#263e4c;--hover-2:#344d5b;--line:#344d5b;--line-2:#48616d;--line-input:#728b97;--ink:#f2f7fa;--ink-2:#b9cbd5;--brand:#244657;--on-brand:#fff;--brand-pop:#ffc83d;--accent:#087b82;--accent-hover:#102b3d;--accent-dark:#087b82;--accent-ink:#80e2e5;--accent-soft:#193b44;--accent-soft-2:#24515a;--accent-edge:#ffc83d;--accent-edge-soft:#a98b43;--select:#80b5ff;--ok:#86efac;--bar:#172b39;--bar-ink:#f2f7fa;--bar-line:#344d5b;--bar-hover:#263e4c;--bar-field:#203543;--bar-ok:#86efac;--logo-pdf:#f2f7fa;--logo-ring:#38c5cc;--logo-tools:#80e2e5;--tile-icon:#80e2e5;--hero-from:#193b44;--hero-to:#101c27;--target:#80e2e5;--target-bg:#38c5cc20;--target-bg-hover:#38c5cc40;}
