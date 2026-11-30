@@ -1,0 +1,30 @@
+/* Simple one-step tool pages: page numbers, watermark, compress, protect, unlock */
+body[data-mode='finish'] main { max-width: 860px; }
+#pick { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.pick:focus-within { outline: 3px solid var(--select); outline-offset: 3px; }
+.pick:has(input:disabled) { opacity: .55; }
+.finish-file { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); margin-bottom: 14px; }
+.finish-file strong { overflow-wrap: anywhere; }
+.finish-file span { color: var(--ink-2); }
+.link-button { margin-left: auto; color: var(--accent-ink); font-weight: 600; cursor: pointer; text-decoration: underline; }
+.finish-form { display: grid; gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.frow { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.ff { display: flex; flex-direction: column; gap: 5px; flex: 1 1 150px; min-width: 0; font-weight: 600; font-size: .875rem; }
+.ff small { font-weight: 400; color: var(--ink-2); font-size: .78rem; line-height: 1.35; }
+.ff input:not([type='color']):not([type='file']), .ff select { padding: 9px 10px; border: 1px solid var(--line-input); border-radius: 9px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 400; min-width: 0; }
+.ff input[type='color'] { width: 100%; height: 38px; padding: 2px; border: 1px solid var(--line-input); border-radius: 9px; background: var(--surface); }
+.ff input[type='file'] { font-weight: 400; font-size: .85rem; }
+.fcheck { display: flex; align-items: center; gap: 8px; font-size: .9rem; }
+.fperm { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px 12px; display: grid; gap: 8px; }
+.fperm legend { font-weight: 600; font-size: .875rem; padding: 0 6px; }
+.fnote { margin: 0; color: var(--ink-2); font-size: .85rem; }
+.finish-run { border: 0; cursor: pointer; font: inherit; font-weight: 700; }
+.finish-run:disabled { opacity: .6; cursor: progress; }
+#finish-status { min-height: 1.4em; margin: 12px 2px; }
+#finish-status.error { color: var(--danger, #b42318); font-weight: 600; }
+#finish-done { text-align: center; padding: 8px 0 18px; }
+.finish-size { margin: 0 0 10px; font-weight: 600; }
+.finish-preview { max-width: min(100%, 420px); height: auto; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 6px 22px #0002; margin: 6px auto 14px; display: block; background: #fff; }
+.finish-downloads { display: flex; justify-content: center; margin: 10px 0; }
+#finish-done .btn { margin: 6px 4px 0; border: 1px solid var(--line-2); cursor: pointer; font: inherit; font-weight: 700; }
+#finish-done .btn-primary { border-color: transparent; }

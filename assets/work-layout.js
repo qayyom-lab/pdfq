@@ -1,0 +1,165 @@
+import { icon } from './icons.js';
+export function createWorkLayout({ get, makeButton, chooseTool, setZoom }) {
+  const $ = get;
+  const element = (tag, className, text) => {
+    const node = document.createElement(tag);
+    node.className = className;
+    if (text) node.textContent = text;
+    return node;
+  };
+  const toolbar = $('toolbar-actions').closest('.toolbar');
+  const dock = element('div', 'page-controls-dock');
+  toolbar.before(dock);
+  dock.append(toolbar, $('selection-bar'));
+  const switchTool = $('switch-tool');
+  toolbar.insertBefore(switchTool, toolbar.querySelector('.zoom'));
+
+  // Keep the existing controls and their handlers when changing layouts.
+  const slots = new Map();
+  for (const node of [$('run'), switchTool, $('undo'), $('redo'), $('reset'), $('pages'),
+    $('editor'), $('status'), $('document-count')]) {
+    const anchor = document.createComment(node.id);
+    node.before(anchor);
+    slots.set(node, anchor);
+  }
+  const restore = (...nodes) => nodes.forEach(node => slots.get(node).after(node));
+  const shell = element('section', 'edit-shell');
+  shell.setAttribute('aria-label', 'Edit PDF workspace');
+  shell.hidden = true;
+  $('work').prepend(shell);
+  const titleBar = element('div', 'edit-titlebar');
+  const home = document.querySelector('body > header a').cloneNode(true);
+  home.className = 'edit-brand';
+  home.setAttribute('aria-label', 'PDFQ.Tools – All tools');
+  const filename = element('span', 'edit-filename');
+  const end = element('div', 'edit-title-actions');
+  const exit = element('a', 'edit-exit');
+  exit.href = 'index.html';
+  exit.title = 'Exit to all tools';
+  exit.innerHTML = icon('exit', 16) + '<span>Exit</span>';
+  const left = element('div', 'edit-left');
+  left.append(home);
+  titleBar.append(left, filename, end);
+  const editor = $('editor');
+  const editorTop = editor.querySelector('.edit-toolbar');
+  const editorBody = editor.querySelector('.editor-body');
+  const navigation = editorTop.querySelector('.bar');
+  const setup = $('tool').closest('.bar');
+  const snap = element('div', 'grid-options');
+  snap.append($('show-grid').closest('label'), $('snap-grid').closest('label'), $('grid-size').closest('label'));
+  setup.classList.add('placement-options');
+  $('tool').hidden = true;
+  $('arm').classList.add('visually-hidden');
+  $('arm').tabIndex = -1;
+  const actionRow = element('div', 'edit-tool-row');
+  actionRow.setAttribute('aria-label', 'Editing tools');
+  const toolButtons = new Map();
+  const groups = [
+    [['text', 'Add Text'], ['existing-text', 'Edit Text']],
+    [['image', 'Image'], ['signature', 'Sign'], ['stamp', 'Stamp']],
+    [['highlight', 'Highlight'], ['whiteout', 'Whiteout']],
+    [['rectangle', 'Rectangle'], ['ellipse', 'Ellipse'], ['line', 'Line'], ['arrow', 'Arrow']]
+  ];
+  for (const group of groups) {
+    const wrap = element('div', 'tool-group');
+    for (const [tool, label] of group) {
+      const control = makeButton('', () => chooseTool(tool));
+      control.innerHTML = icon(tool, 20) + '<span>' + label + '</span>';
+      control.title = label;
+      control.setAttribute('aria-label', label);
+      control.dataset.editTool = tool;
+      toolButtons.set(tool, control);
+      wrap.append(control);
+    }
+    actionRow.append(wrap);
+  }
+  const history = element('div', 'edit-history');
+  for (const [id, name, label] of [['undo', 'undo', 'Undo'], ['redo', 'redo', 'Redo'], ['reset', 'reset', 'Reset']]) {
+    $(id).innerHTML = icon(name, 18) + '<span>' + label + '</span>';
+    $(id).title = label;
+    $(id).setAttribute('aria-label', label);
+  }
+  actionRow.append(history);
+  const options = element('div', 'edit-options');
+  const format = editorTop.querySelector('.object-format');
+  options.append(setup, format, snap);
+  editorTop.prepend(actionRow, options);
+  const rail = element('nav', 'edit-pages-rail');
+  rail.setAttribute('aria-label', 'Document pages');
+  rail.append(element('h2', '', 'Pages'));
+  editorBody.prepend(rail);
+
+  const footer = element('div', 'edit-footer');
+  const footStatus = element('div', 'edit-footer-status');
+  const zoom = $('page-zoom');
+  const oldZoomLabel = zoom.closest('label');
+  zoom.setAttribute('aria-label', 'Page zoom');
+  zoom.add(new Option('Fit page', 'fit-page'), 0);
+  zoom.value = 'fit';
+  const zoomControls = element('div', 'edit-zoom');
+  const zoomOut = makeButton('−', () => setZoom(-1));
+  const zoomIn = makeButton('+', () => setZoom(1));
+  zoomOut.setAttribute('aria-label', 'Zoom out');
+  zoomIn.setAttribute('aria-label', 'Zoom in');
+  zoomControls.append(zoomOut, zoom, zoomIn);
+  oldZoomLabel.remove();
+  navigation.className = 'edit-navigation';
+  const pageNumber = $('edit-page-number');
+  pageNumber.setAttribute('aria-live', 'polite');
+  const local = element('span', 'edit-local', 'Local processing');
+  footStatus.append(local, $('editor-hint'));
+  snap.prepend(zoomControls);
+  footer.append(footStatus, navigation);
+  editor.after(footer);
+  shell.append(titleBar);
+  footer.hidden = true;
+
+  const pageHeading = $('page-heading');
+  const mergeIntro = element('div', 'merge-intro');
+  mergeIntro.append(element('h2', '', 'Merge PDF'), element('p', '', 'Combine multiple PDFs into one document.'));
+  pageHeading.prepend(mergeIntro);
+  const addFiles = makeButton('Add Files', () => $('pick').click());
+  addFiles.className = 'merge-add-files';
+  toolbar.prepend(addFiles);
+  const mergeFooter = element('div', 'merge-footer');
+  mergeFooter.hidden = true;
+  $('pages').after(mergeFooter);
+  let layout = 'default';
+  function sync(next, name) {
+    if (next !== layout) {
+      if (layout === 'editor') {
+        restore($('editor'), $('pages'), $('run'), switchTool, $('undo'), $('redo'), $('reset'), $('status'));
+        shell.hidden = true;
+        footer.hidden = true;
+      }
+      if (layout === 'merge') {
+        restore($('run'), $('document-count'));
+        mergeFooter.hidden = true;
+      }
+      if (next === 'editor') {
+        end.append(switchTool, $('run'), exit);
+        history.append($('undo'), $('redo'), $('reset'));
+        rail.append($('pages'));
+        footStatus.append($('status'));
+        shell.append(editor, footer);
+        shell.hidden = false;
+        footer.hidden = false;
+      }
+      if (next === 'merge') {
+        mergeFooter.append($('document-count'), $('run'));
+        mergeFooter.hidden = false;
+      }
+      layout = next;
+      document.body.dataset.layout = layout;
+    }
+    filename.textContent = name || 'Untitled PDF';
+    filename.title = filename.textContent;
+  }
+  return { sync, tool(active, selected) {
+    for (const [tool, control] of toolButtons) {
+      control.setAttribute('aria-pressed', String(tool === active));
+    }
+    options.dataset.selected = String(selected && active === 'select');
+    options.dataset.tool = active;
+  } };
+}

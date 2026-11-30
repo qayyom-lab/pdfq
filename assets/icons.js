@@ -1,0 +1,47 @@
+// Small line icons (24px grid). Colour follows the surrounding text.
+const paths = {
+  gridOff: '<path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16" opacity=".35"/><path d="M3.5 20.5l17-17"/>',
+  gridFine: '<path d="M4 4h16v16H4zM4 8h16M4 12h16M4 16h16M8 4v16M12 4v16M16 4v16"/>',
+  gridMedium: '<path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/>',
+  gridLarge: '<path d="M4 4h16v16H4zM4 12h16M12 4v16"/>',
+  chevron: '<path d="M7 10l5 5 5-5"/>',
+  duplicate: '<rect x="8" y="8" width="11.5" height="11.5" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0014.5 4h-9A1.5 1.5 0 004 5.5v9A1.5 1.5 0 005.5 16H8"/>',
+  forward: '<rect x="4" y="11" width="10" height="9" rx="1"/><path d="M17 14V4M13.5 7.5L17 4l3.5 3.5"/>',
+  backward: '<rect x="10" y="4" width="10" height="9" rx="1"/><path d="M7 10v10M3.5 16.5L7 20l3.5-3.5"/>',
+  lock: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 018 0v3"/>',
+  unlock: '<rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 017.6-1.7"/>',
+  upload: '<path d="M12 16V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 16v4h16v-4"/>',
+  exit: '<path d="M10 4H5v16h5"/><path d="M9 12h11M16.5 8.5L20 12l-3.5 3.5"/>',
+  edit: '<path d="M4 20l1-4L16.5 4.5l3 3L8 19z"/><path d="M14.5 6.5l3 3"/>',
+  shield: '<path d="M12 3.5l7 2.5v5.5c0 4.3-3 7.4-7 9-4-1.6-7-4.7-7-9V6z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  select: '<path d="M6 3l12 7.5-5.2 1.6L10.4 18z"/>',
+  text: '<path d="M5 7V5h14v2M12 5v14M9 19h6"/>',
+  'existing-text': '<path d="M4 7V5h11v2M9.5 5v9M7 14h5"/><path d="M13.5 20l.8-3 5.2-5.2 2.2 2.2L16.5 19.2z"/>',
+  image: '<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M4 16l4.5-4.5 3.5 3.5 2.5-2.5L20 17"/><circle cx="9" cy="9.5" r="1.2"/>',
+  signature: '<path d="M3.5 17c3.2-6 4.6-9.5 6-9.5 1.6 0-.8 8.5 1.8 8.5 1.8 0 2.4-4 4.2-4 1 0 1.2 1.4 2.5 1.4"/><path d="M4 20h16"/>',
+  stamp: '<path d="M9 4h6v5.5l2.5 3.5h-11L9 9.5z"/><path d="M5 20v-4h14v4z"/>',
+  highlight: '<path d="M14.5 4.5l5 5-8 8H6.5v-5z"/><path d="M4 20.5h8"/>',
+  whiteout: '<path d="M8 19l-4-4 9.5-9.5 6 6L12 19z"/><path d="M8 19h12M8.8 10.2l6 6"/>',
+  rectangle: '<rect x="4" y="6" width="16" height="12" rx="1"/>',
+  ellipse: '<ellipse cx="12" cy="12" rx="8.5" ry="6"/>',
+  line: '<path d="M5 19L19 5"/>',
+  arrow: '<path d="M5 19L19 5M9.5 5H19v9.5"/>',
+  undo: '<path d="M9 7L4.5 11.5 9 16"/><path d="M5 11.5h8.5a5 5 0 010 10"/>',
+  redo: '<path d="M15 7l4.5 4.5L15 16"/><path d="M19 11.5h-8.5a5 5 0 000 10"/>',
+  reset: '<path d="M4 12a8 8 0 112.4 5.7"/><path d="M4 5v7h7"/>',
+  merge: '<path d="M6 4v5a4 4 0 004 4h4a4 4 0 014 4v3"/><path d="M18 4v5a4 4 0 01-1.2 2.8M14.5 17.5L18 21l3.5-3.5"/>',
+  split: '<circle cx="6.5" cy="6.5" r="2.5"/><circle cx="6.5" cy="17.5" r="2.5"/><path d="M8.5 8l11 9M8.5 16l11-9"/>',
+  extract: '<path d="M9 4H5v16h14v-4"/><path d="M12 12l8-8M14 4h6v6"/>',
+  organize: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
+  rotate: '<path d="M19.5 12a7.5 7.5 0 11-2.2-5.3"/><path d="M19.5 4.5v5h-5"/>',
+  delete: '<path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7"/><path d="M10 11v5M14 11v5"/>',
+  numbers: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M9 16.5l1.2-1v4M13.5 15.5h2.5l-2.5 3.5h2.7"/>',
+  watermark: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4"/><path d="M8 17l7-6.5" opacity=".9"/><path d="M8.5 12.5l7 6.5" opacity=".45"/>',
+  compress: '<path d="M12 3.5v7M8.5 7L12 10.5 15.5 7"/><path d="M12 20.5v-7M8.5 17L12 13.5l3.5 3.5"/><path d="M4 12h16"/>',
+  blank: '<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M12 11v6M9 14h6"/>'
+};
+export function icon(name, size = 18) {
+  return '<svg class="ico" width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+    'stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (paths[name] || '') + '</svg>';
+}

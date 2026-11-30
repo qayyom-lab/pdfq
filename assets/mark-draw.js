@@ -1,0 +1,60 @@
+import { objectFont, isBox, isLine, textLines, markAlpha, LINE_HEIGHT } from './object-editor.js';
+
+/** Writes one edit-layer object into a PDF page. Coordinates are PDF points; rotation turns about the object's origin. */
+export async function drawMark(document, target, mark, fonts) {
+  const color = PDFLib.rgb(...mark.color);
+  const rotate = PDFLib.degrees(mark.rotation);
+  const radians = mark.rotation * Math.PI / 180;
+  const cos = Math.cos(radians);
+  const sin = Math.sin(radians);
+  const at = (dx, dy) => ({ x: mark.x + dx * cos - dy * sin, y: mark.y + dx * sin + dy * cos });
+  const { x, y, size } = mark;
+  const alpha = markAlpha(mark);
+  if (mark.type === 'text' || mark.type === 'stamp') {
+    const name = objectFont(mark);
+    if (!fonts.has(name)) fonts.set(name, await document.embedFont(name));
+    const font = fonts.get(name);
+    if (mark.type === 'stamp') {
+      const width = font.widthOfTextAtSize(mark.text, size);
+      target.drawRectangle({ x, y, width: width + size * 0.6, height: size * 1.4,
+        borderColor: color, borderWidth: Math.max(0.5, size * 0.07), rotate });
+      const start = at(size * 0.3, size * 0.3);
+      target.drawText(mark.text, { x: start.x, y: start.y, size, font, color, rotate });
+      return;
+    }
+    for (const [index, line] of textLines(mark).entries()) {
+      if (!line) continue;
+      const start = at(0, -index * size * LINE_HEIGHT);
+      target.drawText(line, { x: start.x, y: start.y, size, font, color, rotate });
+      const lineWidth = font.widthOfTextAtSize(line, size);
+      for (const [wanted, rise] of [[mark.underline, -0.12], [mark.strike, 0.3]]) {
+        if (!wanted) continue;
+        const row = -index * size * LINE_HEIGHT + rise * size;
+        target.drawLine({ start: at(0, row), end: at(lineWidth, row), thickness: Math.max(0.5, size / 16), color });
+      }
+    }
+  } else if (mark.type === 'image' || mark.type === 'signature') {
+    const image = mark.png ? await document.embedPng(mark.bytes) : await document.embedJpg(mark.bytes);
+    target.drawImage(image, { x, y, width: size, height: size * image.height / image.width, rotate });
+  } else if (isBox(mark)) {
+    const width = mark.width ?? size * 4;
+    const filled = mark.fill !== false || mark.type === 'whiteout' || mark.type === 'highlight';
+    const paint = filled ? { color, opacity: alpha }
+      : { borderColor: color, borderWidth: mark.stroke ?? 1.5, borderOpacity: alpha };
+    if (mark.type === 'ellipse') {
+      const centre = at(width / 2, size / 2);
+      target.drawEllipse({ x: centre.x, y: centre.y, xScale: width / 2, yScale: size / 2, rotate, ...paint });
+    } else target.drawRectangle({ x, y, width, height: size, rotate, ...paint });
+  } else if (isLine(mark)) {
+    const end = at(mark.width ?? size * 8, 0);
+    const stroke = { thickness: size, color, opacity: alpha, lineCap: PDFLib.LineCapStyle.Round };
+    target.drawLine({ start: { x, y }, end, ...stroke });
+    if (mark.type === 'arrow') {
+      const head = Math.max(8, size * 4);
+      for (const side of [-1, 1]) {
+        const angle = radians + Math.PI + side * 28 * Math.PI / 180;
+        target.drawLine({ start: end, end: { x: end.x + head * Math.cos(angle), y: end.y + head * Math.sin(angle) }, ...stroke });
+      }
+    }
+  }
+}
