@@ -35,6 +35,8 @@
 .brand-text b span { color: var(--logo-ring); } .brand-mark { object-fit: contain; border-radius: 4px; }
 
 /* Signature branding */
-:root[data-theme='signature'] .brand-mark,:root[data-theme='dark'] .brand-mark{content:url('brand/pdfq-gear.svg');border-radius:0}.brand-text i::first-letter{color:#ffc83d}.hero .explore-cta{background:#ffc83d;color:#102b3d;border-radius:12px}.hero .explore-cta:hover{background:#f0b92b}.theme-picker{flex-shrink:0}.theme-picker select:focus-visible{outline:3px solid var(--accent-edge);outline-offset:2px}
+:root[data-theme='signature'] .brand-mark,:root[data-theme='dark'] .brand-mark{content:url('brand/pdfq-gear.svg');border-radius:0}.hero .explore-cta{background:#ffc83d;color:#102b3d;border-radius:12px}.hero .explore-cta:hover{background:#f0b92b}.theme-picker{flex-shrink:0}.theme-picker select:focus-visible{outline:3px solid var(--accent-edge);outline-offset:2px}
 
-.brand-mark{content:url('brand/pdfq-gear.svg');border-radius:0}.brand-text i::first-letter{color:#ffc83d;font-weight:900}.hero-actions .btn-secondary{border:1.5px solid #087b82;color:#087b82;border-radius:10px}.hero-actions .btn-secondary:hover{background:var(--accent-soft)}:root[data-theme='dark'] .hero-actions .btn-secondary{border-color:#38c5cc;color:#80e2e5}
+.brand-mark{content:url('brand/pdfq-gear.svg');border-radius:0}.hero-actions .btn-secondary{border:1.5px solid #087b82;color:#087b82;border-radius:10px}.hero-actions .btn-secondary:hover{background:var(--accent-soft)}:root[data-theme='dark'] .hero-actions .btn-secondary{border-color:#38c5cc;color:#80e2e5}
+
+.brand-text .brand-dot{color:#ffc83d;font-weight:900;font-style:normal}
