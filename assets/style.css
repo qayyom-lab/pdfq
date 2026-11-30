@@ -33,3 +33,6 @@
 /* Stage 1.14: tighter home page spacing */
 .hero{padding-bottom:24px}.hero+main{padding-top:10px}.hero+main>.section-title:first-child{margin-top:12px}.section-title{margin-top:28px}
 .brand-text b span { color: var(--logo-ring); } .brand-mark { object-fit: contain; border-radius: 4px; }
+
+/* Signature branding */
+:root[data-theme='signature'] .brand-mark,:root[data-theme='dark'] .brand-mark{content:url('brand/pdfq-gear.svg');border-radius:0}.brand-text i::first-letter{color:#ffc83d}.hero .explore-cta{background:#ffc83d;color:#102b3d;border-radius:12px}.hero .explore-cta:hover{background:#f0b92b}.theme-picker{flex-shrink:0}.theme-picker select:focus-visible{outline:3px solid var(--accent-edge);outline-offset:2px}
