@@ -1,10 +1,6 @@
 import { icon } from './icons.js';
 import { createFormatToggles, styleOf, flagsOf } from './format-toggles.js';
-const fonts = {
-  Helvetica: { regular: 'Helvetica', bold: 'Helvetica-Bold', italic: 'Helvetica-Oblique', boldItalic: 'Helvetica-BoldOblique' },
-  Times: { regular: 'Times-Roman', bold: 'Times-Bold', italic: 'Times-Italic', boldItalic: 'Times-BoldItalic' },
-  Courier: { regular: 'Courier', bold: 'Courier-Bold', italic: 'Courier-Oblique', boldItalic: 'Courier-BoldOblique' }
-};
+import { fontNameFor, previewFontFamily } from './font-catalog.js';
 export const LINE_HEIGHT = 1.2;
 const BOX = new Set(['rectangle', 'highlight', 'whiteout', 'ellipse']);
 const LINE = new Set(['line', 'arrow']);
@@ -15,10 +11,10 @@ export const textLines = mark => String(mark.text ?? '').split(/\r?\n/);
 export const markAlpha = mark => Math.min(1, Math.max(0.05, mark.opacity ??
   (mark.type === 'highlight' ? 0.35 : 1)));
 export function objectFont(mark) {
-  return (fonts[mark.fontFamily] || fonts.Helvetica)[mark.fontStyle || 'regular'];
+  return fontNameFor(mark.fontFamily || 'Helvetica', mark.fontStyle || 'regular');
 }
 function previewFont(mark) {
-  return { Helvetica: 'Arial, sans-serif', Times: '"Times New Roman", serif', Courier: '"Courier New", monospace' }[mark.fontFamily] || 'Arial, sans-serif';
+  return previewFontFamily(mark.fontFamily);
 }
 const typeNames = {
   text: 'Text', stamp: 'Stamp', image: 'Image', signature: 'Signature', rectangle: 'Rectangle',
@@ -58,7 +54,7 @@ export function createObjectEditor({ layer, panel, formatBar, header, canvas, gu
     let width = mark.size;
     let height = mark.size;
     if (mark.type === 'text' || mark.type === 'stamp') {
-      const family = mark.fontFamily === 'Times' ? '"Times New Roman"' : mark.fontFamily === 'Courier' ? '"Courier New"' : 'Arial';
+      const family = previewFont(mark);
       context.font = (mark.fontStyle?.includes('italic') || mark.fontStyle === 'boldItalic' ? 'italic ' : '') +
         (mark.fontStyle === 'bold' || mark.fontStyle === 'boldItalic' ? 'bold ' : '') + mark.size + 'px ' + family;
       width = mark.textWidth || Math.max(...textLines(mark).map(line => context.measureText(line).width));
@@ -499,7 +495,7 @@ export function createObjectEditor({ layer, panel, formatBar, header, canvas, gu
     }
     if (mark.type === 'image') {
       group('Content');
-      field('Replace image', 'file', '', async (input, current) => input.files[0] ? { ...await readImage(input.files[0]), originalSize: current.size } : null, { accept: 'image/png,image/jpeg' });
+      field('Replace image', 'file', '', input => input.files[0] && readImage(input.files[0]), { accept: 'image/png,image/jpeg' });
     }
 
     group('Position & size');
@@ -521,23 +517,6 @@ export function createObjectEditor({ layer, panel, formatBar, header, canvas, gu
         field('H (pt)', 'number', Math.round(mark.size * (mark.ratio || 1) * 100) / 100,
           (input, current) => ({ size: Math.min(500, Number(input.value) / (current.ratio || 1)) }), { step: 'any', min: 1 }, dims);
       }
-    }
-
-    if (mark.type === 'image' || mark.type === 'signature') {
-      const reset = document.createElement('button');
-      reset.type = 'button';
-      reset.className = 'image-reset-size';
-      reset.textContent = 'Reset Size';
-      reset.title = 'Restore original insertion dimensions';
-      reset.disabled = Boolean(mark.locked);
-      reset.onclick = () => {
-        const state = getState();
-        const current = state.page?.marks[index];
-        if (!current || state.index !== index || current.locked) return;
-        const size = current.originalSize ?? Math.max(24, Math.min((current.pxWidth || 200) * 0.75, state.view.width / state.view.scale * 0.8));
-        replace(index, { ...current, size, originalSize: size });
-      };
-      section.append(reset);
     }
 
     const colourLabel = mark.type === 'whiteout' ? 'Cover colour' : 'Colour';
