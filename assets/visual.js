@@ -1001,9 +1001,7 @@ function editRun(page, run) {
       }
       change(pages.map(item => item === current ? { ...current, marks } : item));
       selectedObject = marks.length - 1;
-      armed = false;
-      editTool = 'select';
-      editorFields();
+      chooseEditTool('select');
       $('editor-hint').textContent = value.trim() ? 'Text replaced. Double-click it to edit again.' : 'Text removed.';
       await render();
     }
@@ -1493,10 +1491,8 @@ async function addMark(page, mark) {
   const current = pages.find(item => item.id === page.id) || page;
   const marks = [...current.marks, mark];
   change(pages.map(item => item === current ? { ...current, marks } : item));
-  armed = false;
-  editTool = 'select';
-  editorFields();
   selectedObject = marks.length - 1;
+  chooseEditTool('select');
   $('editor-hint').textContent = 'Added. Drag it, use the handles, or edit it in Properties.';
   await render();
   focusAfterTask = $('object-layer').children[selectedObject];
