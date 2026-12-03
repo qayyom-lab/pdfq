@@ -1,6 +1,6 @@
 import * as pdfjs from './vendor/pdf.min.mjs';
 import { createObjectEditor, objectFont } from './object-editor.js';
-import { embedPdfFont } from './font-catalog.js';
+import { FONT_FAMILIES, embedPdfFont, fontLabel } from './font-catalog.js';
 import { createWorkLayout } from './work-layout.js';
 import { readRuns, coverFor, runBox, sampleColors } from './text-runs.js';
 import { drawMark } from './mark-draw.js';
@@ -1274,6 +1274,7 @@ const mediaPanel = createMediaPanel({
   place: payload => task(() => insertPayload(payload))
 });
 $('editor').querySelector('.edit-options').after(mediaPanel.root);
+$('font-family').replaceChildren(...FONT_FAMILIES.map(font => new Option(fontLabel(font), font)));
 $('font-family').after($('size-field'));
 $('size-field').after(setupToggles.element);
 const inList = (type, ...list) => list.includes(type);
