@@ -90,7 +90,10 @@ const config = {
     form: () => [
       row(pf('Watermark type', select('type', [['text', 'Text'], ['image', 'Picture']], 'text'))),
       h('div', { id: 'wm-text' }, row(pf('Text', input('text', { type: 'text', value: 'CONFIDENTIAL', maxlength: 80 })),
-        pf('Font', select('font', FONTS, 'Helvetica')), pf('Size', input('size', { type: 'number', value: 64, min: 8, max: 300 })), pf('Colour', colour('color', '#c92a2a')))),
+        pf('Font', select('font', FONTS, 'Helvetica')), pf('Size', input('size', { type: 'number', value: 64, min: 8, max: 300 })), pf('Colour', colour('color', '#c92a2a'))),
+        input('wmX', { type: 'hidden', value: 0.5 }), input('wmY', { type: 'hidden', value: 0.5 })),
+      h('p', { class: 'fnote', text: 'In the live preview, drag the text to position it. Use the round handle to rotate it.' }),
+
       h('div', { id: 'wm-image', hidden: true }, row(pf('Picture (PNG or JPG)', input('image', { type: 'file', accept: 'image/png,image/jpeg' })),
         pf('Width (% of page)', input('imageWidth', { type: 'number', value: 50, min: 5, max: 100 })))),
       row(pf('Position', select('where', [['center', 'Centre'], ['tile', 'Repeated across the page']], 'center')),
@@ -141,7 +144,11 @@ const config = {
         if (fields.where.value === 'tile') {
           const stepX = Math.max(width, height) * 1.6, stepY = Math.max(width, height) * 1.1;
           for (let cy = stepY / 2; cy < ph + stepY; cy += stepY) for (let cx = stepX / 2 + ((Math.round(cy / stepY) % 2) * stepX) / 2; cx < w + stepX; cx += stepX) if (cx < w + width / 2) draw(cx, cy);
-        } else draw(w / 2, ph / 2);
+        } else {
+          const x = Math.max(0.03, Math.min(0.97, Number(fields.wmX.value) || 0.5));
+          const y = Math.max(0.03, Math.min(0.97, Number(fields.wmY.value) || 0.5));
+          draw(w * x, ph * (1 - y));
+        }
       });
       return doc.save();
     }
@@ -280,12 +287,16 @@ function build() {
   const status = h('p', { id: 'finish-status', role: 'status', 'aria-live': 'polite' });
   const done = h('section', { id: 'finish-done', hidden: true });
   const liveCanvas = config.livePreview ? h('canvas', { class: 'live-preview-canvas', 'aria-label': 'Live PDF preview' }) : null;
+  const watermarkOverlay = kind === 'watermark' ? h('div', { class: 'watermark-preview-overlay', hidden: true },
+    h('div', { class: 'watermark-preview-text', role: 'slider', tabindex: 0, 'aria-label': 'Drag to position the watermark' }),
+    h('button', { type: 'button', class: 'watermark-rotate-handle', 'aria-label': 'Drag to rotate the watermark', title: 'Drag to rotate, or tap to turn 5 degrees', text: '↻' })) : null;
+  const liveStage = config.livePreview ? h('div', { class: 'live-preview-stage' }, liveCanvas, watermarkOverlay) : null;
   const liveStatus = config.livePreview ? h('p', { class: 'live-preview-status', role: 'status', 'aria-live': 'polite', text: 'Choose a PDF to preview.' }) : null;
   const livePageLabel = config.livePreview ? h('span', { class: 'live-page-label', text: 'Page 1' }) : null;
   const livePrevious = config.livePreview ? h('button', { type: 'button', class: 'btn btn-secondary', text: 'Previous page', disabled: true }) : null;
   const liveNext = config.livePreview ? h('button', { type: 'button', class: 'btn btn-secondary', text: 'Next page', disabled: true }) : null;
   const livePanel = config.livePreview ? h('section', { class: 'live-preview-panel', 'aria-label': 'Live preview' },
-    h('h2', { text: 'Live preview' }), h('div', { class: 'live-preview-nav' }, livePrevious, livePageLabel, liveNext), liveCanvas, liveStatus) : null;
+    h('h2', { text: 'Live preview' }), h('div', { class: 'live-preview-nav' }, livePrevious, livePageLabel, liveNext), liveStage, liveStatus) : null;
   const workspace = h('div', { class: config.livePreview ? 'finish-workspace with-live-preview' : 'finish-workspace' }, options, livePanel);
   workspace.hidden = true;
   options.append(h('div', { class: 'bar' }, run));
@@ -293,7 +304,7 @@ function build() {
   config.wire?.();
   const setStatus = text => { status.textContent = text || ''; status.classList.remove('error'); };
   const fail = text => { status.textContent = text; status.classList.add('error'); };
-  let liveTimer, liveToken = 0, livePdf, livePage = 1;
+  let liveTimer, liveToken = 0, livePdf, livePage = 1, watermarkDrag;
   let donePdf, donePreviewObserver;
   async function paintPreview(pdf, pageNumber, canvas, label, previous, next) {
     const page = await pdf.getPage(pageNumber);
@@ -304,6 +315,69 @@ function build() {
     await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
     label.textContent = 'Page ' + pageNumber + ' of ' + pdf.numPages;
     previous.disabled = pageNumber <= 1; next.disabled = pageNumber >= pdf.numPages;
+  }
+  const syncWatermarkOverlay = async () => {
+    if (!watermarkOverlay) return;
+    const visible = fields.type.value === 'text' && fields.where.value === 'center' && !!livePdf;
+    watermarkOverlay.hidden = !visible;
+    if (!visible) return;
+    const text = watermarkOverlay.querySelector('.watermark-preview-text');
+    const page = await livePdf.getPage(livePage);
+    const unit = page.getViewport({ scale: 1 });
+    const size = Math.max(8, Number(fields.size.value) || 64);
+    text.textContent = fields.text.value || 'CONFIDENTIAL';
+    text.style.left = (Number(fields.wmX.value) * 100) + '%';
+    text.style.top = (Number(fields.wmY.value) * 100) + '%';
+    text.style.fontSize = Math.max(8, size * liveStage.clientWidth / unit.width) + 'px';
+    text.style.color = fields.color.value || '#c92a2a';
+    text.style.opacity = String(Math.max(0.05, Math.min(1, Number(fields.opacity.value) / 100 || 0.25)));
+    text.style.fontFamily = fields.font.value === 'TimesRoman' ? 'Georgia,serif' : fields.font.value === 'Courier' ? 'monospace' : 'Arial,sans-serif';
+    text.style.transform = 'translate(-50%,-50%) rotate(' + (-(Number(fields.angle.value) || 0)) + 'deg)';
+    const rotate = watermarkOverlay.querySelector('.watermark-rotate-handle');
+    rotate.style.left = (Number(fields.wmX.value) * 100) + '%';
+    rotate.style.top = (Number(fields.wmY.value) * 100) + '%';
+  };
+  if (watermarkOverlay) {
+    const textHandle = watermarkOverlay.querySelector('.watermark-preview-text');
+    const rotateHandle = watermarkOverlay.querySelector('.watermark-rotate-handle');
+    const clamp = value => Math.max(0.03, Math.min(0.97, value));
+    const point = event => { const box = liveStage.getBoundingClientRect(); return { x: clamp((event.clientX - box.left) / box.width), y: clamp((event.clientY - box.top) / box.height) }; };
+    const begin = (event, mode) => {
+      event.preventDefault();
+      const p = point(event);
+      watermarkDrag = { mode, pointerId: event.pointerId, start: p, x: Number(fields.wmX.value), y: Number(fields.wmY.value), angle: Number(fields.angle.value) || 0 };
+      event.currentTarget.setPointerCapture(event.pointerId);
+    };
+    textHandle.addEventListener('pointerdown', event => begin(event, 'move'));
+    rotateHandle.addEventListener('pointerdown', event => begin(event, 'rotate'));
+    liveStage.addEventListener('pointermove', event => {
+      if (!watermarkDrag || watermarkDrag.pointerId !== event.pointerId) return;
+      const p = point(event);
+      if (watermarkDrag.mode === 'move') {
+        fields.wmX.value = p.x; fields.wmY.value = p.y;
+      } else {
+        watermarkDrag.moved = true;
+        const center = { x: Number(fields.wmX.value), y: Number(fields.wmY.value) };
+        const startAngle = Math.atan2(watermarkDrag.start.y - center.y, watermarkDrag.start.x - center.x);
+        const nowAngle = Math.atan2(p.y - center.y, p.x - center.x);
+        let angle = watermarkDrag.angle + (nowAngle - startAngle) * 180 / Math.PI;
+        while (angle > 180) angle -= 360; while (angle < -180) angle += 360;
+        fields.angle.value = Math.round(angle);
+      }
+      syncWatermarkOverlay();
+    });
+    const endWatermarkDrag = event => { if (watermarkDrag?.pointerId === event.pointerId) { if (watermarkDrag.mode === 'rotate' && watermarkDrag.moved) rotateHandle.dataset.dragged = 'true'; watermarkDrag = null; } };
+    liveStage.addEventListener('pointerup', endWatermarkDrag);
+    liveStage.addEventListener('pointercancel', endWatermarkDrag);
+    textHandle.addEventListener('keydown', event => {
+      const step = event.shiftKey ? 0.05 : 0.01, delta = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key];
+      if (!delta) return;
+      event.preventDefault(); fields.wmX.value = clamp(Number(fields.wmX.value) + delta[0]); fields.wmY.value = clamp(Number(fields.wmY.value) + delta[1]); syncWatermarkOverlay();
+    });
+    rotateHandle.addEventListener('click', () => { if (rotateHandle.dataset.dragged) { delete rotateHandle.dataset.dragged; return; } fields.angle.value = ((Number(fields.angle.value) || 0) + 5 + 180) % 360 - 180; syncWatermarkOverlay(); });
+    for (const id of ['text','font','size','color','opacity','angle','type','where']) fields[id].addEventListener('input', syncWatermarkOverlay);
+    fields.type.addEventListener('change', syncWatermarkOverlay);
+    fields.where.addEventListener('change', syncWatermarkOverlay);
   }
   async function renderDoneThumbnails(pdf, strip) {
     const doc = pdf;
@@ -355,7 +429,8 @@ function build() {
     liveStatus.textContent = 'Updating preview…';
     liveTimer = setTimeout(async () => {
       try {
-        const out = await config.run(window.PDFLib, state.bytes, () => {});
+        const watermarkTextPreview = kind === 'watermark' && fields.type.value === 'text' && fields.where.value === 'center';
+        const out = watermarkTextPreview ? state.bytes : await config.run(window.PDFLib, state.bytes, () => {});
         if (token !== liveToken) return;
         const doc = await view(out, kind === 'protect' ? state.openPassword || undefined : undefined);
         if (token !== liveToken) { await doc.destroy(); return; }
@@ -363,7 +438,10 @@ function build() {
         livePage = Math.min(livePage, doc.numPages);
         await paintPreview(doc, livePage, liveCanvas, livePageLabel, livePrevious, liveNext);
         if (old) await old.destroy();
-        liveStatus.textContent = 'Preview reflects your current settings. The original file is unchanged.';
+        await syncWatermarkOverlay();
+        liveStatus.textContent = watermarkTextPreview
+          ? 'Drag the text to move it. Drag the round handle to rotate it. The original is unchanged.'
+          : 'Preview reflects your current settings. The original file is unchanged.';
       } catch (error) { liveStatus.textContent = error.message || 'Preview is unavailable with these settings.'; }
     }, 350);
   };
@@ -372,8 +450,8 @@ function build() {
       control.addEventListener('input', scheduleLivePreview);
       control.addEventListener('change', scheduleLivePreview);
     });
-    livePrevious.onclick = () => { if (livePdf && livePage > 1) { livePage--; paintPreview(livePdf, livePage, liveCanvas, livePageLabel, livePrevious, liveNext); } };
-    liveNext.onclick = () => { if (livePdf && livePage < livePdf.numPages) { livePage++; paintPreview(livePdf, livePage, liveCanvas, livePageLabel, livePrevious, liveNext); } };
+    livePrevious.onclick = async () => { if (livePdf && livePage > 1) { livePage--; await paintPreview(livePdf, livePage, liveCanvas, livePageLabel, livePrevious, liveNext); await syncWatermarkOverlay(); } };
+    liveNext.onclick = async () => { if (livePdf && livePage < livePdf.numPages) { livePage++; await paintPreview(livePdf, livePage, liveCanvas, livePageLabel, livePrevious, liveNext); await syncWatermarkOverlay(); } };
   }
   const load = async file => {
     if (!file) return;
